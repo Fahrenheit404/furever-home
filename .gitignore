@@ -1,0 +1,7 @@
+.env
+instance/
+tmp/
+.DS_Store
+
+# JavaScript runtime
+node_modules/

@@ -1,0 +1,40 @@
+### FurEverHome HTTP checks — similar to Lab 11 requests.http
+### Install the VS Code REST Client extension or use Postman.
+### These samples do not change your project data.
+@base = http://127.0.0.1:5050
+
+### List available pets (HTML response)
+GET {{base}}/pets
+
+### Filter by species and name/breed
+GET {{base}}/pets?species=Cat&q=Luna
+
+### Injection text is a bound search value; should not show all pets
+GET {{base}}/pets?q=%27%20OR%201%3D1%20--
+
+### View a pet and its medical history
+GET {{base}}/pets/1
+
+### Public shelters
+GET {{base}}/shelters
+
+### Login page contains the CSRF token and sets a session cookie
+GET {{base}}/login
+
+### Protected staff page redirects anonymous requests to /login
+### Your REST client may follow the redirect automatically.
+GET {{base}}/staff
+
+### Invalid/missing CSRF must return 400, without creating any account
+POST {{base}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=should_not_exist&email=not-created%40example.com&password=InvalidTokenTest123&csrf=invalid
+
+### Unknown page must return 404
+GET {{base}}/does-not-exist
+
+### Use the website for authenticated form submissions, including file upload.
+### A valid current session cookie and its matching CSRF token are required.
+### npm test performs these mutations against isolated temporary databases.
+### Do not disable role/CSRF checks to make manual HTTP requests easier.

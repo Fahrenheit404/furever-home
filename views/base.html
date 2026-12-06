@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FurEverHome connects pets, adopters, shelters, and veterinarians."><title>{% block title %}FurEverHome{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><script defer src="{{ url_for('static',filename='app.js') }}"></script></head>
+<body>
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.get('csrf','') }}">{% endmacro %}
+{% macro badge(status) %}<span class="badge {{ status|lower }}">{{ status }}</span>{% endmacro %}
+{% macro photo(pet, cls='') %}<img class="{{ cls }}" src="{{ pet.photo_link or url_for('static',filename='pet-placeholder.svg') }}" alt="{{ pet.name }}" loading="lazy" data-fallback="{{ url_for('static',filename='pet-placeholder.svg') }}">{% endmacro %}
+<header class="site-header"><div class="nav-wrap">
+ <a class="brand" href="{{ url_for('pets') }}"><span class="brand-symbol" aria-hidden="true">♡<span>●</span></span>FurEver<span>Home</span></a>
+ <nav aria-label="Main navigation">
+ {% set role=g.user.role if g.user else '' %}
+ {% if role=='admin' %}{% set links=[['dashboard','Overview'],['manage_pets','Pet listings'],['applications','Applications'],['shelters','Shelter'],['team','Team']] %}
+ {% elif role=='vet' %}{% set links=[['patients','Patients'],['medical','Medical records']] %}
+ {% elif role=='developer' %}{% set links=[['system','Overview'],['logs','System logs'],['configuration','Configuration'],['accounts','Accounts']] %}
+ {% else %}{% set links=[['pets','Find a pet'],['applications','My applications'],['shelters','Shelters']] %}{% endif %}
+ {% for endpoint,label in links %}<a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint==endpoint else '' }}">{{ label }}</a>{% endfor %}
+ </nav>
+ <div class="nav-account">{% if g.user %}<a class="avatar" href="{{ url_for('profile') }}" title="Your profile">{{ g.user.username.slice(0,2)|upper }}</a><form action="{{ url_for('logout') }}" method="post">{{ csrf() }}<button class="text-button" type="submit">Log out</button></form>{% else %}<a class="text-button" href="{{ url_for('login') }}">Log in</a><a class="button small" href="{{ url_for('register') }}">Join the family</a>{% endif %}</div>
+</div></header>
+{% if backend=='sqlite' %}<div class="preview-banner">LOCAL PREVIEW <span>SQLite demo · Connect MySQL before your course demonstration.</span></div>{% endif %}
+<main class="container {% block mainclass %}{% endblock %}">
+ {% set messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div role="status" class="notice {{ category }}">{{ message }}</div>{% endfor %}
+ {% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div><span class="footer-brand">FurEverHome</span> · {{ g.site_notice }}</div><span>A little care. A lifelong connection.</span></footer>
+</body></html>

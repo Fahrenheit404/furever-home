@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back-link" href="{{ url_for('manage_pets') }}">← Pet listings</a>
+<div class="page-heading"><div><span class="eyebrow">SHELTER STAFF WORKSPACE</span><h1>{{ 'Update their story.' if pet.pet_id else 'Introduce a new companion.' }}</h1></div></div>
+<form method="post" enctype="multipart/form-data" class="panel form-panel">
+  {{ csrf() }}
+  <div class="form-grid">
+    <label>Pet name<input name="name" required maxlength="50" value="{{ pet.name or '' }}"></label>
+    <label>Species<select name="species">{% for s in ['Dog','Cat','Rabbit','Other'] %}<option {{ 'selected' if pet.species==s }}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Breed<input name="breed" maxlength="50" value="{{ pet.breed or '' }}"></label>
+    <label>Age (years)<input type="number" name="age" required min="0" max="30" value="{{ pet.age if pet.age is defined else 1 }}"></label>
+    <label>Gender<select name="gender"><option value="M" {{ 'selected' if pet.gender=='M' }}>Male</option><option value="F" {{ 'selected' if pet.gender=='F' }}>Female</option></select></label>
+    <label>Size<select name="size">{% for size in ['Small','Medium','Large'] %}<option {{ 'selected' if pet.size==size }}>{{ size }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="photo-upload" data-photo-upload>
+    <label for="pet-photo">Pet photo</label>
+    <div class="photo-upload-content">
+      <img class="photo-upload-preview" data-photo-preview src="{{ pet.photo_link or url_for('static',filename='pet-placeholder.svg') }}" data-fallback="{{ url_for('static',filename='pet-placeholder.svg') }}" alt="{{ 'Current photo of ' + pet.name if pet.pet_id else 'Pet photo preview' }}">
+      <div class="photo-upload-controls">
+        <label class="visually-hidden" for="pet-photo">Choose pet photo</label>
+        <input id="pet-photo" data-photo-input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help photo-feedback">
+        <p id="photo-help" class="photo-help">Choose a JPG, PNG, or WebP photo, up to 5 MB.</p>
+        <p id="photo-feedback" class="photo-feedback" data-photo-feedback role="status">{{ 'Your current photo will stay unless you choose a replacement.' if pet.photo_link else 'A clear photo helps adopters get to know this pet.' }}</p>
+        <button type="button" class="text-button" data-photo-reset hidden>Undo photo selection</button>
+      </div>
+    </div>
+  </div>
+  <label>Description<textarea name="description" maxlength="500" rows="5" placeholder="What makes this pet special?">{{ pet.description or '' }}</textarea></label>
+  <div class="form-actions"><a class="button secondary" href="{{ url_for('manage_pets') }}">Cancel</a><button type="submit">Save pet listing</button></div>
+</form>
+{% endblock %}
